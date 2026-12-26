@@ -1,34 +1,28 @@
-# Kumar Shivam — Portfolio
+# Kumar Shivam — Developer Portfolio
+
+React + Vite + JavaScript frontend with a Python FastAPI recruiter chatbot backend. The website presents verified professional information and keeps NRVSIS and VBD & Zoonotic as separate healthcare applications.
 
 Live site: https://ksg121.github.io/Portfolio-website/
 
-A responsive, dark-theme portfolio for Kumar Shivam. It includes verified internship experience, seven project summaries, six skill groups, project filters and detail dialogs, education and recognition, local semantic search, and a contact form.
+## Local setup
 
-## Professional work
+Requirements: Node.js 22 and Python 3.11 or newer.
 
-**Technology Intern, Indev Consultancy Pvt. Ltd. · 16 July–18 November 2026**
+1. Run `npm ci` and `npm run dev` in the repository root.
+2. Open the local Vite URL shown in the terminal.
+3. For the chat API, create a Python environment, install `backend/requirements.txt`, set `OPENAI_API_KEY` and optional `OPENAI_MODEL`, then run `uvicorn main:app --reload` from `backend/`.
+4. Copy `.env.example` to `.env.local` and set `VITE_CHAT_API_URL=http://127.0.0.1:8000` for local testing. Add your local Vite origin to `ALLOWED_ORIGINS` in the backend environment. Never put a private key in a `VITE_` variable.
 
-I contributed to two separate healthcare applications for the Royal Centre for Disease Control, Ministry of Health, Bhutan:
+The chat reads facts from `public/chat-knowledge.json`, which the backend also loads. Edit that file to update public portfolio information. The browser keeps only the current session's messages in `sessionStorage`. The backend validates the request, applies a per-IP rate limit, retrieves matching facts, then calls the configured OpenAI model. If the model is unavailable or no key is configured, it returns a source based fallback. Without a deployed API URL, the frontend gives a local fact lookup fallback and labels the limitation.
 
-- [National Respiratory Virus Surveillance Information System (NRVSIS)](https://rcdc-dev.indevconsultancy.in/NRVSIS/login.php)
-- [VBD & Zoonotic Disease Surveillance System](https://vbd-zoonotic.indevconsultancy.in/login)
+The contact form uses the existing Formspree endpoint from the previous portfolio. Confirm that account and endpoint are active before relying on email notifications.
 
-Across the internship I worked on dashboards, case management, sample collection, laboratory workflows, validation, reporting, and database queries, using Python, FastAPI, React, MySQL, PostgreSQL, and REST APIs. The public application links are login pages. Employer source code is private.
+## Build and deployment
 
-## Run locally
+Run `npm run build`. Vite writes the site to `dist/` using the `/Portfolio-website/` base path. The included GitHub Actions workflow publishes that directory to GitHub Pages on pushes to `main`. Set the repository's Pages source to **GitHub Actions**. Host FastAPI on a separate HTTPS Python service, set `OPENAI_API_KEY`, `OPENAI_MODEL`, and `ALLOWED_ORIGINS` as service environment variables, and add its public base URL as the GitHub Actions repository variable `VITE_CHAT_API_URL`. Re-run the workflow after changing that variable.
 
-Serve the repository with a static file server, then open `index.html`. For example, `npx serve .` if Node.js is installed. The published site uses GitHub Pages and relative paths to its assets. All files are plain HTML, CSS, and JavaScript; there are no build dependencies.
+No Docker, Nginx, Redis, PostgreSQL or TypeScript is required. Conversation persistence is limited to the current browser session; a database can be added only if long-term storage becomes necessary.
 
-## AI features
+## Content integrity
 
-The project guide and answer finder use a pinned [Transformers.js](https://github.com/huggingface/transformers.js) version and `onnx-community/all-MiniLM-L6-v2-ONNX` for semantic matching. The first query downloads the model. Inference happens in the visitor's browser and uses only the curated information in `g.js`. A keyword fallback handles unavailable model downloads. No API keys are shipped to the browser.
-
-## Contact
-
-The contact form uses the existing Formspree endpoint previously configured for this portfolio. It provides client validation, a honeypot field, submission status, and a direct email fallback. Formspree handles server-side delivery. Confirm the endpoint is active in your Formspree account before relying on submissions.
-
-## Deployment
-
-Push the site files to the repository's `main` branch. GitHub Pages publishes the root directory. Check the live site after Pages completes deployment.
-
-The requested React + FastAPI recruiter chatbot is under development separately from the current browser-side answer finder. A FastAPI service requires backend hosting and an API key, which GitHub Pages alone cannot provide.
+Internship: Technology Intern at Indev Consultancy Pvt. Ltd., 16 July–18 November 2026. Work spanned two separate applications, [NRVSIS](https://rcdc-dev.indevconsultancy.in/NRVSIS/login.php) and [VBD & Zoonotic](https://vbd-zoonotic.indevconsultancy.in/login). Their public URLs are restricted login pages. Employer source code is private, and the portfolio does not attribute undocumented features to either application individually.
