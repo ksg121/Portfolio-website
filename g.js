@@ -283,7 +283,7 @@ const handleDownloadCV = (e) => {
   e.preventDefault();
   
   // Replace with your actual CV file URL
-  const cvUrl = 'Main Resume Shivam.pdf';
+  const cvUrl = 'Kumar_Shivam_resume.pdf';
   
   // Create a temporary link element
   const link = document.createElement('a');

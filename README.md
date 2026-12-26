@@ -1,41 +1,26 @@
-# 💼 Personal Portfolio Website - Kumar Shivam
+# Kumar Shivam — Portfolio Website
 
-A modern and fully responsive portfolio website built to showcase my skills, projects, certifications, education, and experience as a **Full Stack Developer**.
+A responsive portfolio for my software development work, internship experience, and selected projects.
 
-## 🚀 Tech Stack
-- **Frontend:** HTML5, CSS3, JavaScript
-- **Tools & Libraries:** Font Awesome, Google Fonts
-- **Form Handling:** Formspree API
-- **Version Control:** Git & GitHub
+## Experience
 
-## 🌟 Features
-- Responsive layout with mobile-first design
-- Animated typing effect on the hero section
-- Project gallery with category-based filtering and hover effects
-- Tabbed skill section with animated progress bars
-- Certificate showcase with full-size modal viewer
-- Timeline-based Education & Experience section
-- Functional contact form with email integration
-- Newsletter subscription with SVG wave animation
-- Sticky navigation bar with smooth scroll
-- Back-to-top button and custom cursor animation
+**Technology Intern, Indev Consultancy Pvt. Ltd.** · Noida · 16 July–18 November 2026
 
-## 📂 Sections
-- **Home**: Intro and role-based typing animation
-- **About**: Personal bio, contact info, CV download
-- **Skills**: Technical, Professional, and Tools
-- **Services**: Web-related offerings in carousel format
-- **Projects**: Featured project showcase with links
-- **Education & Experience**: Timeline format
-- **Achievements**: Certifications, competitions, awards
-- **Contact**: Interactive form and social links
-- **Footer**: Quick links, contact info, and social icons
+I contributed to healthcare applications for the Royal Centre for Disease Control, Ministry of Health, Bhutan. My work covered the National Respiratory Virus Surveillance Information System (NRVSIS) and Zoonotic Diseases modules, including dashboards, case management, sample collection, laboratory workflows, validations, reporting, and MySQL queries. The stack included Python, FastAPI, React, MySQL, PostgreSQL, and REST APIs. The portfolio contains a public summary; employer source code is not included.
 
-## 📬 Contact Me
-- **Email:** kumarshivam87099@gmail.com
-- **LinkedIn:** [Kumar Shivam](https://www.linkedin.com/in/kumar-shivam-6a32492a5)
-- **GitHub:** [@ksg121](https://github.com/ksg121)
+## Selected work
 
----
+- **Career Path Prediction System:** Random Forest based career recommendations, SQL backed user profiles and prediction history, and resume analysis. Python, scikit-learn, Flask, SQL.
+- **Electric Vehicle Data Analysis:** Python analysis and Tableau dashboards for EV performance and adoption trends.
+- **[Campus Scale](https://campusscale.com/Home/index.html):** A college admission portal built with HTML, CSS, JavaScript, PHP, and MySQL.
+- **[QR Code Generator](https://github.com/ksg121/QR-Code-Generator):** Generates and downloads QR codes for text or URLs.
+- **[Smart Library Borrowing](https://github.com/ksg121/Smart-Library-Borrowing):** Student book borrowing and return workflows with overdue and simulated payment tracking.
 
-> Designed & Developed with ❤️ by Kumar Shivam
+## Run locally
+
+Open `index.html` in a browser. The site uses `g.css`, `g.js`, local images, and Font Awesome and Google Fonts from CDNs. The contact form submits to Formspree. The Download CV button serves `Kumar_Shivam_resume.pdf`.
+
+## Contact
+
+[GitHub](https://github.com/ksg121) · [LinkedIn](https://www.linkedin.com/in/kumar-shivam-6a32492a5) · [Email](mailto:kumarshivam87099@gmail.com)
+
