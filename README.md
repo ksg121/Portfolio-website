@@ -1,26 +1,34 @@
-# Kumar Shivam — Portfolio Website
+# Kumar Shivam — Portfolio
 
-A responsive portfolio for my software development work, internship experience, and selected projects.
+Live site: https://ksg121.github.io/Portfolio-website/
 
-## Experience
+A responsive, dark-theme portfolio for Kumar Shivam. It includes verified internship experience, seven project summaries, six skill groups, project filters and detail dialogs, education and recognition, local semantic search, and a contact form.
 
-**Technology Intern, Indev Consultancy Pvt. Ltd.** · Noida · 16 July–18 November 2026
+## Professional work
 
-I contributed to healthcare applications for the Royal Centre for Disease Control, Ministry of Health, Bhutan. My work covered the National Respiratory Virus Surveillance Information System (NRVSIS) and Zoonotic Diseases modules, including dashboards, case management, sample collection, laboratory workflows, validations, reporting, and MySQL queries. The stack included Python, FastAPI, React, MySQL, PostgreSQL, and REST APIs. The portfolio contains a public summary; employer source code is not included.
+**Technology Intern, Indev Consultancy Pvt. Ltd. · 16 July–18 November 2026**
 
-## Selected work
+I contributed to two separate healthcare applications for the Royal Centre for Disease Control, Ministry of Health, Bhutan:
 
-- **Career Path Prediction System:** Random Forest based career recommendations, SQL backed user profiles and prediction history, and resume analysis. Python, scikit-learn, Flask, SQL.
-- **Electric Vehicle Data Analysis:** Python analysis and Tableau dashboards for EV performance and adoption trends.
-- **[Campus Scale](https://campusscale.com/Home/index.html):** A college admission portal built with HTML, CSS, JavaScript, PHP, and MySQL.
-- **[QR Code Generator](https://github.com/ksg121/QR-Code-Generator):** Generates and downloads QR codes for text or URLs.
-- **[Smart Library Borrowing](https://github.com/ksg121/Smart-Library-Borrowing):** Student book borrowing and return workflows with overdue and simulated payment tracking.
+- [National Respiratory Virus Surveillance Information System (NRVSIS)](https://rcdc-dev.indevconsultancy.in/NRVSIS/login.php)
+- [VBD & Zoonotic Disease Surveillance System](https://vbd-zoonotic.indevconsultancy.in/login)
+
+Across the internship I worked on dashboards, case management, sample collection, laboratory workflows, validation, reporting, and database queries, using Python, FastAPI, React, MySQL, PostgreSQL, and REST APIs. The public application links are login pages. Employer source code is private.
 
 ## Run locally
 
-Open `index.html` in a browser. The site uses `g.css`, `g.js`, local images, and Font Awesome and Google Fonts from CDNs. The contact form submits to Formspree. The Download CV button serves `Kumar_Shivam_resume.pdf`.
+Serve the repository with a static file server, then open `index.html`. For example, `npx serve .` if Node.js is installed. The published site uses GitHub Pages and relative paths to its assets. All files are plain HTML, CSS, and JavaScript; there are no build dependencies.
+
+## AI features
+
+The project guide and answer finder use a pinned [Transformers.js](https://github.com/huggingface/transformers.js) version and `onnx-community/all-MiniLM-L6-v2-ONNX` for semantic matching. The first query downloads the model. Inference happens in the visitor's browser and uses only the curated information in `g.js`. A keyword fallback handles unavailable model downloads. No API keys are shipped to the browser.
 
 ## Contact
 
-[GitHub](https://github.com/ksg121) · [LinkedIn](https://www.linkedin.com/in/kumar-shivam-6a32492a5) · [Email](mailto:kumarshivam87099@gmail.com)
+The contact form uses the existing Formspree endpoint previously configured for this portfolio. It provides client validation, a honeypot field, submission status, and a direct email fallback. Formspree handles server-side delivery. Confirm the endpoint is active in your Formspree account before relying on submissions.
 
+## Deployment
+
+Push the site files to the repository's `main` branch. GitHub Pages publishes the root directory. Check the live site after Pages completes deployment.
+
+The requested React + FastAPI recruiter chatbot is under development separately from the current browser-side answer finder. A FastAPI service requires backend hosting and an API key, which GitHub Pages alone cannot provide.

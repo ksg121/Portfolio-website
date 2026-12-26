@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ksg121.github.io/Portfolio-website/sitemap.xml
