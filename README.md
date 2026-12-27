@@ -2,7 +2,7 @@
 
 React + Vite + JavaScript frontend with a Python FastAPI recruiter chatbot backend. The website presents verified professional information and keeps NRVSIS and VBD & Zoonotic as separate healthcare applications.
 
-Live site: https://ksg121.github.io/Portfolio-website/
+Live site: https://kumarshivam-dev.vercel.app/
 
 ## Local setup
 
