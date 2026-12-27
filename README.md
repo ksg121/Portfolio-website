@@ -37,3 +37,6 @@ The job analyzer and recommendation endpoints use deterministic matching. Their 
 
 ### Production
 Render: import the repository Blueprint (render.yaml), select the free Python web service, and enter OPENAI_API_KEY in Render's secret field. ALLOWED_ORIGINS must include GitHub Pages and the exact Vercel production origin. Vercel: import this repository, set VITE_BASE_PATH=/ and VITE_CHAT_API_URL to the Render HTTPS origin, and deploy. The existing GitHub Pages workflow uses the same API URL via the VITE_CHAT_API_URL repository variable. Use the HTTPS URLs assigned by the providers; a custom domain requires an owned domain name and DNS access.
+
+### Free-tier AI provider
+Create a Groq API key using https://console.groq.com/keys and add GROQ_API_KEY as a backend-only Render environment variable. When present, the chatbot uses Groq with the openai/gpt-oss-120b model by default (configurable via GROQ_MODEL). Keep the Groq account on its free plan. Free usage is subject to rate limits; the verified portfolio fallback handles provider outages and quota exhaustion.

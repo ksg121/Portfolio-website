@@ -64,7 +64,7 @@ class ChatResponse(BaseModel):
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "ai_configured": bool(os.getenv("OPENAI_API_KEY"))}
+    return {"status": "ok", "ai_configured": bool(os.getenv("GROQ_API_KEY") or os.getenv("OPENAI_API_KEY"))}
 
 
 def enforce_rate_limit(request: Request):
@@ -91,7 +91,8 @@ async def chat(payload: ChatRequest, request: Request):
     if not matches:
         return ChatResponse(answer=fallback_answer([]), mode="unknown", sources=[])
     sources = [entry["id"] for entry in matches]
-    api_key = os.getenv("OPENAI_API_KEY")
+    groq_key = os.getenv("GROQ_API_KEY")
+    api_key = groq_key or os.getenv("OPENAI_API_KEY")
     if not api_key:
         return ChatResponse(answer=fallback_answer(matches), mode="fallback", sources=sources)
 
@@ -107,20 +108,30 @@ async def chat(payload: ChatRequest, request: Request):
     try:
         from openai import AsyncOpenAI
 
-        client_api = AsyncOpenAI(api_key=api_key, base_url=os.getenv("LLM_BASE_URL") or None, timeout=25.0, max_retries=0)
+        base_url = "https://api.groq.com/openai/v1" if groq_key else os.getenv("LLM_BASE_URL") or None
+        client_api = AsyncOpenAI(api_key=api_key, base_url=base_url, timeout=25.0, max_retries=0)
         conversation = [
             {"role": item.role, "content": item.content}
             for item in payload.history[-6:]
         ] + [{"role": "user", "content": payload.message}]
-        result = await client_api.responses.create(
-            model=os.getenv("OPENAI_MODEL", "gpt-6-luna"),
-            instructions=instructions,
-            input=conversation,
-            max_output_tokens=400,
-            reasoning={"effort": "none"},
-            store=False,
-        )
-        answer = (result.output_text or "").strip()
+        if groq_key:
+            result = await client_api.chat.completions.create(
+                model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
+                messages=[{"role": "system", "content": instructions}, *conversation],
+                max_completion_tokens=800,
+                reasoning_effort="low",
+            )
+            answer = (result.choices[0].message.content or "").strip()
+        else:
+            result = await client_api.responses.create(
+                model=os.getenv("OPENAI_MODEL", "gpt-6-luna"),
+                instructions=instructions,
+                input=conversation,
+                max_output_tokens=400,
+                reasoning={"effort": "none"},
+                store=False,
+            )
+            answer = (result.output_text or "").strip()
         if not answer:
             raise RuntimeError("Empty model response")
         return ChatResponse(answer=answer, mode="ai", sources=sources)
