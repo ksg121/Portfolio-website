@@ -1,5 +1,6 @@
 """Portfolio chatbot API. Run with uvicorn main:app from this directory."""
 
+import logging
 import os
 import time
 import re
@@ -106,7 +107,7 @@ async def chat(payload: ChatRequest, request: Request):
     try:
         from openai import AsyncOpenAI
 
-        client_api = AsyncOpenAI(api_key=api_key, base_url=os.getenv("LLM_BASE_URL") or None, timeout=12.0, max_retries=0)
+        client_api = AsyncOpenAI(api_key=api_key, base_url=os.getenv("LLM_BASE_URL") or None, timeout=25.0, max_retries=0)
         conversation = [
             {"role": item.role, "content": item.content}
             for item in payload.history[-6:]
@@ -115,14 +116,16 @@ async def chat(payload: ChatRequest, request: Request):
             model=os.getenv("OPENAI_MODEL", "gpt-6-luna"),
             instructions=instructions,
             input=conversation,
-            max_output_tokens=220,
+            max_output_tokens=400,
+            reasoning={"effort": "none"},
             store=False,
         )
         answer = (result.output_text or "").strip()
         if not answer:
             raise RuntimeError("Empty model response")
         return ChatResponse(answer=answer, mode="ai", sources=sources)
-    except Exception:
+    except Exception as exc:
+        logging.getLogger("uvicorn.error").warning("Portfolio AI request failed: %s status=%s code=%s", type(exc).__name__, getattr(exc, "status_code", None), getattr(exc, "code", None))
         # Do not expose provider errors or credentials to visitors.
         return ChatResponse(answer=fallback_answer(matches), mode="fallback", sources=sources)
 from recruiter import JobRequest, RecommendationRequest, analyze_job, recommend
@@ -137,5 +140,3 @@ async def project_recommendations(payload: RecommendationRequest, request: Reque
     enforce_rate_limit(request)
     results = recommend(payload.query, payload.categories)
     return {"recommendations": results, "message": "Relevant projects found." if results else "No verified project matches all requested technologies or categories."}
-
-

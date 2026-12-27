@@ -21,7 +21,7 @@ async function request(path,payload,fallback) {
   const base=import.meta.env.VITE_CHAT_API_URL?.trim();
   if(base) {
     try {
-      const response=await fetch(base.replace(/\/$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)});
+      const response=await fetch(base.replace(/\/$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(90000)});
       if(!response.ok) throw new Error('API returned '+response.status);
       return {data:await response.json(),local:false};
     } catch { return {data:fallback(),local:true}; }
@@ -44,4 +44,3 @@ export default function RecruiterTools(){
     <article className="recruiter-card"><h3>Project recommendations</h3><p>Find projects that demonstrate specific verified technologies or interests.</p><form onSubmit={recommend}><label htmlFor="project-interest">What would you like to see?</label><textarea id="project-interest" rows={3} minLength={2} maxLength={600} required value={query} onChange={e=>setQuery(e.target.value)} placeholder="e.g. AI and machine learning projects"/><label htmlFor="project-category">Category</label><select id="project-category" value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select><button className="button button-primary" disabled={Boolean(loading)}>{loading==='projects'?'Finding projects…':'Recommend projects'}</button></form>{recommendation&&<div className="recruiter-result" role="status">{recommendation.local&&<small>Local verified metadata matching</small>}{!recommendation.data.recommendations.length&&<p>No verified project matches all requested technologies or categories.</p>}{recommendation.data.recommendations.map(p=><div className="recommendation-result" key={p.id}>{p.image&&<img src={asset(p.image)} alt={p.title+' preview'} loading="lazy"/>}<h4>{p.title}</h4><p>{p.description}</p><p>{p.reason}</p><Tags items={p.demonstratedSkills}/>{p.githubUrl&&<a href={p.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a>}{p.liveUrl&&<a href={p.liveUrl} target="_blank" rel="noreferrer">Live demo ↗</a>}</div>)}</div>}</article>
   </div>
 }
-
