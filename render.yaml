@@ -12,6 +12,6 @@ services:
       - key: OPENAI_MODEL
         value: gpt-6-luna
       - key: ALLOWED_ORIGINS
-        value: https://ksg121.github.io
+        value: "https://ksg121.github.io,https://portfolio-website-five-xi-73.vercel.app"
       - key: RATE_LIMIT_PER_MINUTE
         value: "10"
