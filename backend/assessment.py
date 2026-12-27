@@ -33,9 +33,10 @@ SCHEMA = Path(__file__).parent / "migrations" / "001_assessments.sql"
 
 def connection():
     import psycopg
-    return psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=8)
+    return psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=15)
 
 def prepare(conn):
+    conn.execute("SELECT pg_advisory_xact_lock(84028114)")
     conn.execute(SCHEMA.read_text(encoding="utf-8-sig"))
     conn.execute("DELETE FROM assessment_sessions WHERE created_at < now() - interval '24 hours'")
 
@@ -146,3 +147,15 @@ def submit(payload):
             record["result"] = grade(record["questions"], payload.answers)
         return record["result"]
 
+
+def database_health():
+    if not os.getenv("DATABASE_URL"):
+        return {"status": "unconfigured", "storage": "temporary"}
+    with connection() as conn:
+        ready = conn.execute(
+            "SELECT to_regclass('assessment_sessions') IS NOT NULL, "
+            "to_regclass('assessment_questions') IS NOT NULL, "
+            "to_regclass('assessment_answers') IS NOT NULL"
+        ).fetchone()
+        provider = "neon" if conn.info.host.lower().endswith(".neon.tech") else "postgresql"
+        return {"status": "ok", "storage": "postgresql", "provider": provider, "schema_ready": all(ready)}

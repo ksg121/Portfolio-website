@@ -160,7 +160,7 @@ async def project_recommendations(payload: RecommendationRequest, request: Reque
 
 from fastapi.concurrency import run_in_threadpool
 from summary import SummaryRequest, generate_summary
-from assessment import GenerateRequest, SubmitRequest, generate, submit, select_questions
+from assessment import GenerateRequest, SubmitRequest, generate, submit, select_questions, database_health
 
 @app.post("/api/v1/summary/generate")
 async def professional_summary(payload: SummaryRequest, request: Request):
@@ -188,3 +188,11 @@ async def assessment_submit(payload: SubmitRequest, request: Request):
     except Exception:
         raise HTTPException(503, "Assessment storage temporarily unavailable.")
 
+
+@app.get("/health/database")
+async def assessment_database_health(request: Request):
+    enforce_rate_limit(request)
+    try:
+        return await run_in_threadpool(database_health)
+    except Exception:
+        raise HTTPException(503, "Assessment database temporarily unavailable.")
