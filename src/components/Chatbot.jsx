@@ -47,7 +47,7 @@ export default function Chatbot() {
     const text = question.trim();
     if (!text || busy || text.length > 600) return;
     setInput(''); setError(''); setBusy(true);
-    const history = messages.filter(item => item.mode !== 'intro').slice(-8).map(({ role, content }) => ({ role, content }));
+    const history = messages.filter(item => item.mode !== 'intro').slice(-8).map(({ role, content }) => ({ role, content: content.slice(0,1200) }));
     setMessages(current => [...current, { role:'user', content:text }]);
     let result;
     try {

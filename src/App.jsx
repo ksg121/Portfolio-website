@@ -74,24 +74,28 @@ function Projects() {
     event.preventDefault();
     const text = query.trim();
     if (!text) { setMatched(null); setSearchStatus('All projects are shown below.'); return; }
-    setSearching(true); setFilter('all'); setSearchStatus('Matching projects in your browser…');
+    setSearching(true); setFilter('all'); setSearchStatus('Matching verified projects…');
     const descriptions = projects.map(project => `${project.title}. ${project.description}. ${project.technologyStack.join(' ')}`);
     try {
-      const { pipeline } = await import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');
-      const extractor = await Promise.race([pipeline('feature-extraction', 'onnx-community/all-MiniLM-L6-v2-ONNX', { dtype:'q8' }), new Promise((_,reject) => setTimeout(() => reject(new Error('timeout')), 30000))]);
-      const tensor = await extractor([text, ...descriptions], { pooling:'mean', normalize:true });
-      const dimension = tensor.dims.at(-1), scores = [];
-      for (let index = 0; index < descriptions.length; index++) { let score=0; for (let position=0; position<dimension; position++) score += tensor.data[position]*tensor.data[(index+1)*dimension+position]; scores.push({ id:projects[index].id, score }); }
-      setMatched(scores.sort((a,b) => b.score-a.score).slice(0,3).map(item => item.id));
-      setSearchStatus('Showing three semantic matches. Search ran in your browser.');
+      const endpoint = import.meta.env.VITE_CHAT_API_URL?.trim();
+      if (!endpoint) throw new Error('Project API not configured');
+      const response = await fetch(endpoint.replace(/\/$/,'') + '/api/project-recommendations', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({query:text,categories:[]}), signal:AbortSignal.timeout(90000)
+      });
+      if (!response.ok) throw new Error('Project API unavailable');
+      const result = await response.json();
+      const ids = result.recommendations.map(project => project.id);
+      setMatched(ids);
+      setSearchStatus(ids.length ? 'Showing projects matched against verified portfolio metadata.' : 'No verified project matches your search.');
     } catch {
       const words = text.toLowerCase().match(/[a-z0-9]+/g) || [];
       const ranked = descriptions.map((description,index) => ({ id:projects[index].id, score:words.filter(word => word.length>2 && description.toLowerCase().includes(word)).length })).sort((a,b) => b.score-a.score);
       setMatched(ranked[0].score ? ranked.filter(item => item.score>0).slice(0,3).map(item => item.id) : null);
-      setSearchStatus(ranked[0].score ? 'Showing keyword matches. The AI model was unavailable.' : 'No matches found. Showing all projects.');
+      setSearchStatus(ranked[0].score ? 'Showing local keyword matches. The project API was unavailable.' : 'No matches found. Showing all projects.');
     } finally { setSearching(false); }
   }
-  return <section className="section section-projects" id="projects"><div className="container"><SectionHeading number="05" label="SELECTED WORK" title="Projects that show how I build." description="Professional work, web products and data projects."/><div className="filter-row" role="group" aria-label="Filter projects">{filters.map(([label,value]) => <button key={value} type="button" className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => { setFilter(value); setMatched(null); setSearchStatus('Choose a category or use the AI project guide.'); }}>{label}</button>)}</div><div className="ai-finder"><div className="ai-finder-copy"><span className="ai-label">✦ AI PROJECT GUIDE</span><h3>Find work that matches your interest.</h3><p>Search in plain language. A small model runs in your browser; the first search downloads it.</p></div><form className="ai-form" onSubmit={search}><label htmlFor="project-query">What are you interested in?</label><div className="ai-input-row"><input id="project-query" value={query} onChange={event => setQuery(event.target.value)} maxLength={160} placeholder="e.g. healthcare APIs and dashboards"/><button type="submit" disabled={searching}>{searching ? 'Searching…' : 'Find projects ↗'}</button></div><p className="ai-status" role="status">{searchStatus}</p>{matched && <button className="clear-search" type="button" onClick={() => { setMatched(null); setQuery(''); }}>Show all projects</button>}</form></div><div className="project-grid">{shown.map(project => <ProjectCard key={project.id} project={project} index={projects.indexOf(project)} onDetails={setSelected}/>)}</div><p className="filter-status" role="status">Showing {shown.length} project{shown.length === 1 ? '' : 's'}.</p><a className="all-projects" href="https://github.com/ksg121?tab=repositories" target="_blank" rel="noreferrer">See more on GitHub ↗</a></div><ProjectDialog project={selected} onClose={() => setSelected(null)}/></section>;
+  return <section className="section section-projects" id="projects"><div className="container"><SectionHeading number="05" label="SELECTED WORK" title="Projects that show how I build." description="Professional work, web products and data projects."/><div className="filter-row" role="group" aria-label="Filter projects">{filters.map(([label,value]) => <button key={value} type="button" className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => { setFilter(value); setMatched(null); setSearchStatus('Choose a category or use the AI project guide.'); }}>{label}</button>)}</div><div className="ai-finder"><div className="ai-finder-copy"><span className="ai-label">✦ PROJECT GUIDE</span><h3>Find work that matches your interest.</h3><p>Search in plain language using verified project descriptions, categories and technologies.</p></div><form className="ai-form" onSubmit={search}><label htmlFor="project-query">What are you interested in?</label><div className="ai-input-row"><input id="project-query" value={query} onChange={event => setQuery(event.target.value)} maxLength={160} placeholder="e.g. healthcare APIs and dashboards"/><button type="submit" disabled={searching}>{searching ? 'Searching…' : 'Find projects ↗'}</button></div><p className="ai-status" role="status">{searchStatus}</p>{matched && <button className="clear-search" type="button" onClick={() => { setMatched(null); setQuery(''); }}>Show all projects</button>}</form></div><div className="project-grid">{shown.map(project => <ProjectCard key={project.id} project={project} index={projects.indexOf(project)} onDetails={setSelected}/>)}</div><p className="filter-status" role="status">Showing {shown.length} project{shown.length === 1 ? '' : 's'}.</p><a className="all-projects" href="https://github.com/ksg121?tab=repositories" target="_blank" rel="noreferrer">See more on GitHub ↗</a></div><ProjectDialog project={selected} onClose={() => setSelected(null)}/></section>;
 }
 
 function Education() {
@@ -119,4 +123,3 @@ function Footer() { return <footer className="site-footer"><div className="conta
 export default function App() {
   return <><a className="skip-link" href="#main">Skip to content</a><Header/><main id="main"><Hero/><About/><Skills/><Experience/><Services/><Projects/><Education/><section className="section section-assistant" id="assistant"><div className="container"><SectionHeading number="07" label="AI ASSISTANT" title="Ask about my work." description="Questions are answered using verified portfolio facts."/><p>The recruiter chat is available from the floating button. You can ask about internship work, projects, skills, education and contact details.</p><button type="button" className="button button-quiet" onClick={() => document.querySelector('#chat-open')?.click()}>Open portfolio chat ↗</button><RecruiterTools/></div></section><Contact/></main><Footer/><Chatbot/></>;
 }
-

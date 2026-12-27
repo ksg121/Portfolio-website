@@ -69,20 +69,25 @@ def recommend(query, categories=()):
         matched = sorted(required & tech)
         categories_found = sorted(inferred & set(project["category"]))
         name_match = project["title"].casefold() in lower
+        topic_words = set(re.findall(r"[a-z0-9]+", lower)) - {"show", "find", "projects", "project", "using", "with", "the", "and", "for", "about", "demonstrate", "work", "looking", "want", "like"}
+        metadata = " ".join([project["title"], project["description"], *project["technologyStack"]]).casefold()
+        topic_match = sorted(word for word in topic_words if len(word) > 2 and re.search(r"\b" + re.escape(word) + r"\b", metadata))
         if required and not required.issubset(tech):
             continue
         if inferred and not categories_found:
             continue
-        if not matched and not categories_found and not name_match:
+        if not matched and not categories_found and not name_match and not topic_match:
             continue
         reason = []
         if matched:
             reason.append("Verified technology match: " + ", ".join(VOCAB.get(item,item) for item in matched))
         if categories_found:
             reason.append("Relevant category: " + ", ".join(categories_found))
+        if topic_match and not matched and not categories_found:
+            reason.append("Project description matches: " + ", ".join(topic_match))
         if name_match:
             reason.append("Requested project title")
-        results.append({**project, "reason": ". ".join(reason), "demonstratedSkills": project["technologyStack"], "score":len(matched)*3+len(categories_found)+int(name_match)})
+        results.append({**project, "reason": ". ".join(reason), "demonstratedSkills": project["technologyStack"], "score":len(matched)*3+len(categories_found)+int(name_match)+len(topic_match)})
     return sorted(results, key=lambda p:-p["score"])[:6]
 
 def analyze_job(description):
@@ -98,4 +103,3 @@ def analyze_job(description):
     work_matches = sorted(set(required) & {item.casefold() for item in experience["technologyStack"]})
     title = next((line.split(":",1)[1].strip()[:120] for line in description.splitlines() if line.lower().startswith(("job title:", "role:"))), None)
     return {"jobTitle":title, "requiredTechnologies":[VOCAB.get(item,item) for item in required], "matchingSkills":[{"skill":item,"reason":"Listed in verified portfolio skill records."} for item in matched], "missingSkills":missing, "projects":relevant, "experience":[{"title":experience["title"],"company":experience["company"],"matches":work_matches,"summary":experience["summary"]}] if work_matches else [], "score":round(100*len(matched)/len(required)) if required else None, "method":"Percentage of recognized required technologies listed in the portfolio. Unrecognized requirements are excluded. This is not a hiring probability.", "summary":f"{len(matched)} of {len(required)} recognized technologies match Kumar’s portfolio. Review role responsibilities and any unverified requirements separately." if required else "No recognized technologies were found. Provide explicit technology requirements."}
-
