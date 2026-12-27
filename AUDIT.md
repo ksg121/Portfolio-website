@@ -108,3 +108,13 @@ Backend: `fastapi`, `uvicorn`, `pydantic`, `openai`. Retrieval can use standard-
 ## Evidence and limits
 
 This report is based on the supplied GitHub repository, the local copies of its original `index.html`, `g.css`, and `g.js`, the visible repository asset list, the prior resume/internship document review, and the two supplied application URLs. It does not claim access to the employer applications behind their login pages. The GitHub upload and deployment status must be verified separately after processing completes.
+# Portfolio audit — revised redesign
+
+- Frontend: React/Vite JavaScript, Framer Motion and Lucide, structured profile, experience, skills, projects, education and certificates. Existing professional content and source links are reusable.
+- Styling: three overlapping CSS files with inconsistent dark and light variables, duplicate visual selectors and inconsistent card layouts. Consolidate the portfolio visual design into a single stylesheet with dedicated interactive-tool styles.
+- Navigation: existing anchor links and responsive menu work; expose Home, AI tools and recognition explicitly, keep layout compact on mobile. Use existing portrait and thumbnails; avoid invented project screenshots.
+- AI: chatbot retrieves versioned verified facts and uses Groq. Job analyzer and recommendations apply evidence-based matching. Duplicated recommendation surface can be replaced by one dedicated tool. Retire summary and assessment from public navigation per revised three-tool specification, then add the separately requested mock interview and career coach.
+- Database: Neon PostgreSQL is already configured in Render. Retain previous assessment records and their schema; use SQLAlchemy for new anonymous interview sessions, questions, responses and feedback with 24-hour access and cleanup.
+- Voice: browser SpeechRecognition could remain requesting permission indefinitely. Replace with bounded MediaRecorder input, one explicit microphone request, permission timeout, secure server-side Groq transcription and text review before sending.
+- Deployment: preserve GitHub, Vercel, Render, environment secrets and CORS. Build and run regression checks, then verify deployed API and browser workflow.
+- SEO/accessibility: existing canonical, Open Graph, sitemap, semantic headings and mobile support. Keep metadata, add visible focus, lazy-load below-fold assets and honor reduced motion.

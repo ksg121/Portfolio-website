@@ -20,7 +20,7 @@ app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=Fals
 
 @app.middleware("http")
 async def limit_request_body(request: Request, call_next):
-    if request.method == "POST":
+    if request.method == "POST" and request.url.path != "/api/voice/transcribe":
         length = request.headers.get("content-length")
         if length and (not length.isdigit() or int(length) > 32000):
             return JSONResponse({"detail": "Request too large."}, status_code=413)
@@ -159,35 +159,7 @@ async def project_recommendations(payload: RecommendationRequest, request: Reque
     return {"recommendations": results, "message": "Relevant projects found." if results else "No verified project matches all requested technologies or categories."}
 
 from fastapi.concurrency import run_in_threadpool
-from summary import SummaryRequest, generate_summary
-from assessment import GenerateRequest, SubmitRequest, generate, submit, select_questions, database_health
-
-@app.post("/api/v1/summary/generate")
-async def professional_summary(payload: SummaryRequest, request: Request):
-    enforce_rate_limit(request)
-    return await generate_summary(payload)
-
-@app.post("/api/v1/skills/assessment/generate")
-async def assessment_generate(payload: GenerateRequest, request: Request):
-    enforce_rate_limit(request)
-    try:
-        indices, mode = await select_questions(payload)
-        return await run_in_threadpool(generate, payload, indices, mode)
-    except HTTPException:
-        raise
-    except Exception:
-        raise HTTPException(503, "Assessment storage temporarily unavailable.")
-
-@app.post("/api/v1/skills/assessment/submit")
-async def assessment_submit(payload: SubmitRequest, request: Request):
-    enforce_rate_limit(request)
-    try:
-        return await run_in_threadpool(submit, payload)
-    except HTTPException:
-        raise
-    except Exception:
-        raise HTTPException(503, "Assessment storage temporarily unavailable.")
-
+from assessment import database_health
 
 @app.get("/health/database")
 async def assessment_database_health(request: Request):
@@ -196,3 +168,45 @@ async def assessment_database_health(request: Request):
         return await run_in_threadpool(database_health)
     except Exception:
         raise HTTPException(503, "Assessment database temporarily unavailable.")
+
+from voice import transcribe_audio
+
+@app.post("/api/voice/transcribe")
+async def voice_transcription(request: Request):
+    enforce_rate_limit(request)
+    return await transcribe_audio(request)
+
+from interview import StartRequest, AnswerRequest, QuestionRequest, start as interview_start, answer as interview_answer, next_question as interview_next, feedback as interview_feedback, report as interview_report
+
+@app.post("/api/v1/interview/start")
+async def mock_interview_start(payload: StartRequest, request: Request):
+    enforce_rate_limit(request)
+    return await run_in_threadpool(interview_start,payload)
+
+@app.post("/api/v1/interview/answer")
+async def mock_interview_answer(payload: AnswerRequest, request: Request):
+    enforce_rate_limit(request)
+    return await run_in_threadpool(interview_answer,payload)
+
+@app.post("/api/v1/interview/next-question")
+async def mock_interview_next(payload: QuestionRequest, request: Request):
+    enforce_rate_limit(request)
+    return await run_in_threadpool(interview_next,payload)
+
+@app.post("/api/v1/interview/feedback")
+async def mock_interview_feedback(payload: QuestionRequest, request: Request):
+    enforce_rate_limit(request)
+    return await run_in_threadpool(interview_feedback,payload)
+
+@app.get("/api/v1/interview/{session_id}/report")
+async def mock_interview_report(session_id: str, request: Request):
+    enforce_rate_limit(request)
+    return await run_in_threadpool(interview_report,session_id)
+
+
+from sqlalchemy.exc import SQLAlchemyError
+
+@app.exception_handler(SQLAlchemyError)
+async def database_error(request: Request, error: SQLAlchemyError):
+    logging.getLogger("uvicorn.error").warning("Interview database unavailable: %s",type(error).__name__)
+    return JSONResponse({"detail":"Interview storage is temporarily unavailable. Please try again."},status_code=503)
