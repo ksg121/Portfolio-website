@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Download, Menu, X } from 'lucide-react';
 import { profile, skills, projects as allProjects, recognition, education, experience, services, asset } from './data/portfolio.js';
 import Chatbot from './components/Chatbot.jsx';
 import RecruiterTools from './components/RecruiterTools.jsx';
+import LearningTools from './components/LearningTools.jsx';
 
 const projects = allProjects.filter(project => project.verification !== "unverified");
 const nav = [['About', 'about'], ['Skills', 'skills'], ['Experience', 'experience'], ['Services', 'services'], ['Projects', 'projects'], ['Education', 'education'], ['Contact', 'contact']];
@@ -121,5 +122,6 @@ function Contact() {
 function Footer() { return <footer className="site-footer"><div className="container footer-inner"><a className="brand" href="#home"><span className="brand-mark">KS</span><span>Kumar Shivam</span></a><p>© 2026 Kumar Shivam. Built with care.</p><a href="#home">Back to top ↑</a></div></footer>; }
 
 export default function App() {
-  return <><a className="skip-link" href="#main">Skip to content</a><Header/><main id="main"><Hero/><About/><Skills/><Experience/><Services/><Projects/><Education/><section className="section section-assistant" id="assistant"><div className="container"><SectionHeading number="07" label="AI ASSISTANT" title="Ask about my work." description="Questions are answered using verified portfolio facts."/><p>The recruiter chat is available from the floating button. You can ask about internship work, projects, skills, education and contact details.</p><button type="button" className="button button-quiet" onClick={() => document.querySelector('#chat-open')?.click()}>Open portfolio chat ↗</button><RecruiterTools/></div></section><Contact/></main><Footer/><Chatbot/></>;
+  return <><a className="skip-link" href="#main">Skip to content</a><Header/><main id="main"><Hero/><About/><Skills/><Experience/><Services/><Projects/><Education/><section className="section section-assistant" id="assistant"><div className="container"><SectionHeading number="07" label="AI ASSISTANT" title="Ask about my work." description="Questions are answered using verified portfolio facts."/><p>The recruiter chat is available from the floating button. You can ask about internship work, projects, skills, education and contact details.</p><button type="button" className="button button-quiet" onClick={() => document.querySelector('#chat-open')?.click()}>Open portfolio chat ↗</button><RecruiterTools/><LearningTools/></div></section><Contact/></main><Footer/><Chatbot/></>;
 }
+

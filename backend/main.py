@@ -157,3 +157,34 @@ async def project_recommendations(payload: RecommendationRequest, request: Reque
     enforce_rate_limit(request)
     results = recommend(payload.query, payload.categories)
     return {"recommendations": results, "message": "Relevant projects found." if results else "No verified project matches all requested technologies or categories."}
+
+from fastapi.concurrency import run_in_threadpool
+from summary import SummaryRequest, generate_summary
+from assessment import GenerateRequest, SubmitRequest, generate, submit, select_questions
+
+@app.post("/api/v1/summary/generate")
+async def professional_summary(payload: SummaryRequest, request: Request):
+    enforce_rate_limit(request)
+    return await generate_summary(payload)
+
+@app.post("/api/v1/skills/assessment/generate")
+async def assessment_generate(payload: GenerateRequest, request: Request):
+    enforce_rate_limit(request)
+    try:
+        indices, mode = await select_questions(payload)
+        return await run_in_threadpool(generate, payload, indices, mode)
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(503, "Assessment storage temporarily unavailable.")
+
+@app.post("/api/v1/skills/assessment/submit")
+async def assessment_submit(payload: SubmitRequest, request: Request):
+    enforce_rate_limit(request)
+    try:
+        return await run_in_threadpool(submit, payload)
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(503, "Assessment storage temporarily unavailable.")
+

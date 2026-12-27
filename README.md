@@ -40,3 +40,11 @@ Render: import the repository Blueprint (render.yaml), select the free Python we
 
 ### Free-tier AI provider
 Create a Groq API key using https://console.groq.com/keys and add GROQ_API_KEY as a backend-only Render environment variable. When present, the chatbot uses Groq with the openai/gpt-oss-120b model by default (configurable via GROQ_MODEL). Keep the Groq account on its free plan. Free usage is subject to rate limits; the verified portfolio fallback handles provider outages and quota exhaustion.
+
+### Portfolio learning tools
+
+- Voice chat uses browser Speech Recognition and Speech Synthesis. Start and stop explicitly; review the recognized text before pressing Send. Browser support and microphone permissions vary.
+- `POST /api/v1/summary/generate` accepts role, length (short/medium/long), and tone (professional/confident/first-person). The LLM selects from reviewed facts; a deterministic selection is available if the service fails.
+- `POST /api/v1/skills/assessment/generate` accepts technology, difficulty, count (1–3), and questionType (multiple-choice/short-answer).
+- `POST /api/v1/skills/assessment/submit` accepts sessionId and an answers array of questionId/answer objects. The API reveals keys and explanations only after submission.
+- Set server-side DATABASE_URL to an authorized PostgreSQL connection string. The assessment schema is initialized from backend/migrations/001_assessments.sql. Anonymous sessions expire after 24 hours; without DATABASE_URL local practice uses bounded, temporary memory. The free Render PostgreSQL instance expires after 30 days.
