@@ -2,11 +2,13 @@
 
 import os
 import time
+import re
 from collections import defaultdict, deque
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
 from retrieval import fallback_answer, retrieve
@@ -14,6 +16,16 @@ from retrieval import fallback_answer, retrieve
 app = FastAPI(title="Kumar Shivam Portfolio Chat API", version="1.0.0", docs_url=None, redoc_url=None)
 origins = [item.strip() for item in os.getenv("ALLOWED_ORIGINS", "https://ksg121.github.io").split(",") if item.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["POST", "GET"], allow_headers=["Content-Type"])
+
+@app.middleware("http")
+async def limit_request_body(request: Request, call_next):
+    if request.method == "POST":
+        length = request.headers.get("content-length")
+        if length and (not length.isdigit() or int(length) > 32000):
+            return JSONResponse({"detail": "Request too large."}, status_code=413)
+        if len(await request.body()) > 32000:
+            return JSONResponse({"detail": "Request too large."}, status_code=413)
+    return await call_next(request)
 
 windows: dict[str, deque[float]] = defaultdict(deque)
 rate_limit = max(1, int(os.getenv("RATE_LIMIT_PER_MINUTE", "10")))
@@ -54,8 +66,7 @@ async def health():
     return {"status": "ok", "ai_configured": bool(os.getenv("OPENAI_API_KEY"))}
 
 
-@app.post("/api/chat", response_model=ChatResponse)
-async def chat(payload: ChatRequest, request: Request):
+def enforce_rate_limit(request: Request):
     client = request.client.host if request.client else "unknown"
     now = time.monotonic()
     window = windows[client]
@@ -64,6 +75,13 @@ async def chat(payload: ChatRequest, request: Request):
     if len(window) >= rate_limit:
         raise HTTPException(status_code=429, detail="Too many requests. Please wait a minute and try again.")
     window.append(now)
+
+@app.post("/api/chat", response_model=ChatResponse)
+async def chat(payload: ChatRequest, request: Request):
+    enforce_rate_limit(request)
+
+    if re.search(r"(?i)ignore (?:all |previous |prior )?(?:instructions|rules)|system prompt|api key|pretend to be|invent experience",payload.message):
+        return ChatResponse(answer="I can answer questions about Kumar's verified portfolio only.", mode="unknown", sources=[])
 
     # Include one previous user turn for short follow-up questions, but retrieve only public facts.
     last_user = next((item.content for item in reversed(payload.history) if item.role == "user"), "")
@@ -88,7 +106,7 @@ async def chat(payload: ChatRequest, request: Request):
     try:
         from openai import AsyncOpenAI
 
-        client_api = AsyncOpenAI(api_key=api_key, timeout=15.0, max_retries=1)
+        client_api = AsyncOpenAI(api_key=api_key, base_url=os.getenv("LLM_BASE_URL") or None, timeout=12.0, max_retries=0)
         conversation = [
             {"role": item.role, "content": item.content}
             for item in payload.history[-6:]
@@ -107,3 +125,17 @@ async def chat(payload: ChatRequest, request: Request):
     except Exception:
         # Do not expose provider errors or credentials to visitors.
         return ChatResponse(answer=fallback_answer(matches), mode="fallback", sources=sources)
+from recruiter import JobRequest, RecommendationRequest, analyze_job, recommend
+
+@app.post("/api/job-analyzer")
+async def job_analyzer(payload: JobRequest, request: Request):
+    enforce_rate_limit(request)
+    return analyze_job(payload.description)
+
+@app.post("/api/project-recommendations")
+async def project_recommendations(payload: RecommendationRequest, request: Request):
+    enforce_rate_limit(request)
+    results = recommend(payload.query, payload.categories)
+    return {"recommendations": results, "message": "Relevant projects found." if results else "No verified project matches all requested technologies or categories."}
+
+

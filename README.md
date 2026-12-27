@@ -26,3 +26,14 @@ No Docker, Nginx, Redis, PostgreSQL or TypeScript is required. Conversation pers
 ## Content integrity
 
 Internship: Technology Intern at Indev Consultancy Pvt. Ltd., 16 July–18 November 2026. Work spanned two separate applications, [NRVSIS](https://rcdc-dev.indevconsultancy.in/NRVSIS/login.php) and [VBD & Zoonotic](https://vbd-zoonotic.indevconsultancy.in/login). Their public URLs are restricted login pages. Employer source code is private, and the portfolio does not attribute undocumented features to either application individually.
+## Recruiter tools and hosting
+
+- POST /api/chat: message (2–600 characters), optional history (up to 8 turns). Returns answer, mode and sources. Uses OpenAI Responses API with retrieved portfolio facts.
+- POST /api/job-analyzer: description (20–12,000 characters). Returns recognized technologies, matching and unverified skills, related projects and experience, and an explainable skill-coverage percentage.
+- POST /api/project-recommendations: query (2–600 characters) and optional categories. Recommendations require verified project metadata. Explicit technology requirements must all match.
+- GET /health: API status and whether an AI key is configured.
+
+The job analyzer and recommendation endpoints use deterministic matching. Their coverage is limited to the recognized technology vocabulary. The chat supports a configurable OpenAI-compatible Responses API base URL via LLM_BASE_URL. The frontend uses a verified local fallback if the server cannot be reached. No PostgreSQL is required because only session history and public, versioned knowledge records are used.
+
+### Production
+Render: import the repository Blueprint (render.yaml), select the free Python web service, and enter OPENAI_API_KEY in Render's secret field. ALLOWED_ORIGINS must include GitHub Pages and the exact Vercel production origin. Vercel: import this repository, set VITE_BASE_PATH=/ and VITE_CHAT_API_URL to the Render HTTPS origin, and deploy. The existing GitHub Pages workflow uses the same API URL via the VITE_CHAT_API_URL repository variable. Use the HTTPS URLs assigned by the providers; a custom domain requires an owned domain name and DNS access.

@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Bot, Send, X } from 'lucide-react';
 
 const suggestions = [
-  'Tell me about Kumar.',
-  'What did he do at Indev?',
-  'What technologies does he know?',
+  'Tell me about Kumar Shivam.',
+  'Explain his internship experience.',
+  'What are his technical skills.',
+  'What technologies has he worked with?',
   'What are his strongest projects?',
-  'Is he suitable for a full stack role?',
+  'Is he suitable for a Full Stack Developer position?',
   'How can I contact him?'
 ];
 const initial = [{ role:'assistant', content:'Hi, I’m the portfolio assistant. Ask about Kumar’s documented experience, projects, skills or education.', mode:'intro' }];
@@ -66,3 +67,4 @@ export default function Chatbot() {
   }
   return <div className="chat-widget"><button id="chat-open" ref={triggerRef} className="chat-float" type="button" aria-label={open ? 'Close portfolio assistant' : 'Open portfolio assistant'} aria-expanded={open} aria-controls="chat-panel" onClick={() => setOpen(!open)}><Bot size={21}/><span>{open ? 'Close chat' : 'Ask AI'}</span></button>{open && <section id="chat-panel" className="chat-panel" aria-label="Portfolio assistant"><header className="chat-header"><span className="chat-avatar"><Bot size={20}/></span><div><strong>Ask about Kumar</strong><small>Verified portfolio facts</small></div><button type="button" onClick={() => { setOpen(false); triggerRef.current?.focus(); }} aria-label="Close chat"><X size={19}/></button></header><div className="chat-messages" aria-live="polite">{messages.map((item,index) => <div className={`chat-message ${item.role}`} key={index}><p>{item.content}</p>{item.role === 'assistant' && item.mode !== 'intro' && <small>{item.mode === 'ai' ? 'AI answer · grounded in portfolio facts' : item.mode === 'fallback' ? 'Verified fact · AI unavailable' : 'No verified answer'}</small>}</div>)}{busy && <div className="chat-message assistant"><p className="typing" aria-label="Assistant is typing"><i/><i/><i/></p></div>}<div ref={endRef}/></div>{messages.length < 3 && <div className="chat-suggestions">{suggestions.map(question => <button type="button" key={question} onClick={() => ask(question)}>{question}</button>)}</div>}{error && <p className="chat-error" role="status">{error}</p>}<form className="chat-compose" onSubmit={event => { event.preventDefault(); ask(input); }}><label className="sr-only" htmlFor="chat-input">Ask a question</label><input id="chat-input" ref={inputRef} value={input} onChange={event => setInput(event.target.value)} maxLength={600} placeholder="Ask about projects, skills…" disabled={busy}/><button type="submit" disabled={busy || !input.trim()} aria-label="Send message"><Send size={18}/></button></form><p className="chat-note">Answers use documented portfolio information. For anything else, contact Kumar.</p></section>}</div>;
 }
+
