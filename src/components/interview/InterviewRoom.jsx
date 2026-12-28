@@ -6,7 +6,7 @@ import AnswerFeedback from './AnswerFeedback.jsx';
 import InterviewReport from './InterviewReport.jsx';
 import { interviewRequest } from './api.js';
 
-export default function InterviewRoom() {
+export default function InterviewRoom({active=true}) {
   const [session,setSession]=useState(null);
   const [question,setQuestion]=useState(null);
   const [mode,setMode]=useState('text');
@@ -40,7 +40,7 @@ export default function InterviewRoom() {
     {error&&<p className="interview-error" role="alert">{error}</p>}
     {!session?<InterviewSetup onStart={start} busy={busy}/>:report?<InterviewReport report={report} onRestart={restart}/>:<>
       <InterviewQuestion question={question} count={session.count} remaining={remaining}/>
-      {feedback?<AnswerFeedback feedback={feedback} onNext={next} busy={busy} last={question.number===session.count}/>:<AnswerInput value={answer} onChange={setAnswer} onSubmit={submit} onSkip={()=>submit(true)} mode={mode} busy={busy} expired={!remaining}/>}
+      {feedback?<AnswerFeedback feedback={feedback} onNext={next} busy={busy} last={question.number===session.count}/>:<AnswerInput value={answer} onChange={setAnswer} onSubmit={submit} onSkip={()=>submit(true)} mode={active?mode:"text"} busy={busy} expired={!remaining}/>}
       {!remaining&&<p role="status">Time is up. You can view your report.</p>}
       <button className="button button-quiet" type="button" onClick={()=>perform(finish)} disabled={busy}>Finish &amp; view report</button>
     </>}
