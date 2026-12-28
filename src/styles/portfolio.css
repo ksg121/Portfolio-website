@@ -97,34 +97,8 @@ p {color:var(--muted)}
 .experience-secondary {display:flex;gap:22px;align-items:center;margin-top:18px;font-size:.85rem;color:var(--muted)}
 .experience-secondary strong {color:var(--ink)}
 .experience-secondary>span:first-child {color:var(--accent);font-size:.7rem}
-.services-grid article:hover,.project-card:hover,.recognition-card:hover {border-color:#4773bc;transform:translateY(-3px)}
-.services-grid article,.project-card,.recognition-card {transition:transform .2s,border-color .2s}
-.filter-row {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.filter-row button {border:1px solid #344055;border-radius:8px;background:#151923;color:#c7d0df;padding:8px 12px;font-size:.8rem;font-weight:600}
-.filter-row button.active {background:#183c72;border-color:#4c83e5;color:#dcecff}
-.project-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.project-card {display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;min-width:0}
-.project-art {height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(145deg,#132334,#111827);overflow:hidden}
-.project-art.art-health {background:radial-gradient(ellipse at 25% 20%,#166a7c,#10233f 75%)}
-.project-art.art-vbd {background:radial-gradient(ellipse at 25% 20%,#503884,#14213d 75%)}
-.project-art.art-photo img {width:100%;height:100%;object-fit:cover}
-.art-symbol {color:#b5ebff;line-height:1}
-.art-label {font-size:.8rem;font-weight:700;letter-spacing:.08em;color:#e1f1ff;text-align:center;padding-inline:10px}
-.project-body {display:flex;flex-direction:column;flex:1;padding:23px}
-.project-type {font:500 .7rem "JetBrains Mono",monospace;color:#8db9ff;text-transform:uppercase;margin-bottom:12px}
-.project-body h3 {font-size:1.2rem;line-height:1.35;margin-bottom:14px}
-.project-body p {font-size:.85rem}
-.project-links {display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.project-link,.detail-button,.all-projects {color:#8dcaff;font-size:.83rem;font-weight:700}
-.project-link:hover,.detail-button:hover,.all-projects:hover {color:var(--accent)}
-.project-private {font-size:.74rem;color:var(--muted);margin:12px 0}
-.detail-button {border:0;background:none;text-align:left;padding:12px 0 0;align-self:start;margin-top:auto}
-.filter-status {font-size:.8rem;margin:20px 0 8px}
-.all-projects {display:inline-block;margin-top:10px}
-.project-dialog {width:min(680px,calc(100% - 32px));max-height:85vh;overflow-y:auto;background:#141925;color:var(--ink);border:1px solid #34445f;border-radius:20px;padding:34px}
-.project-dialog::backdrop {background:#000b;backdrop-filter:blur(5px)}
-.dialog-close {position:absolute;right:14px;top:14px;background:#202b3e;border:1px solid #3a4b68;border-radius:8px;color:white;font-size:1.4rem}
-.project-dialog h2 {padding-right:22px}
+.services-grid article:hover,.recognition-card:hover {border-color:#4773bc;transform:translateY(-3px)}
+.services-grid article,.recognition-card {transition:transform .2s,border-color .2s}
 .education-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .education-item {position:relative;display:grid;align-content:start}
 .education-period {color:var(--accent);font-size:.78rem;margin-bottom:8px}
@@ -156,6 +130,7 @@ p {color:var(--muted)}
 .footer-inner>a:last-child {color:#8dcaff;font-size:.82rem}
 .chat-float {position:fixed;bottom:22px;right:22px;z-index:82;display:flex;align-items:center;gap:8px;padding:12px 18px;border:1px solid #70c5ff;background:#2563eb;color:white;border-radius:999px;font-weight:700;box-shadow:0 14px 36px #0008}
 @media(max-width:1150px){.container{width:min(100% - 48px,1100px)}.menu-toggle{display:flex}.site-nav{display:none;position:absolute;top:76px;left:0;right:0;background:#10141e;padding:14px 24px;flex-direction:column;align-items:stretch;gap:0;max-height:calc(100dvh - 76px);overflow:auto;border-bottom:1px solid var(--line)}.site-nav.open{display:flex}.site-nav>a{padding:10px;font-size:.9rem}.site-nav .nav-resume{margin-top:8px;justify-content:center}.hero-grid{min-height:570px;gap:28px}}
-@media(max-width:850px){.hero-grid,.about-grid,.contact-grid{grid-template-columns:1fr}.hero-grid{padding:65px 0 45px}.hero-visual{min-height:0;margin:8px auto;width:min(100%,390px)}.visual-note{left:-8px}.section{padding-block:58px}.section-heading{display:block}.section-heading>p{margin-top:14px}.skill-grid,.services-grid,.project-grid,.recognition-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.experience-bottom{grid-template-columns:1fr}.experience-secondary{flex-wrap:wrap}.chat-feature{flex-wrap:wrap}.chat-feature .button{width:100%}}
-@media(max-width:520px){.container{width:calc(100% - 32px)}.hero h1{font-size:clamp(3rem,13vw,4.2rem)}.hero-actions{display:grid;grid-template-columns:1fr 1fr}.hero-actions .button:first-child{grid-column:span 2}.hero-visual{margin-top:0}.portrait-frame{width:92%}.visual-note{bottom:0;left:0;padding:10px}.skill-grid,.services-grid,.project-grid,.recognition-grid,.education-grid,.form-pair,.about-facts{grid-template-columns:1fr}.experience-card{padding:23px}.experience-top{display:block}.date-pill{display:inline-block;margin-bottom:18px}.footer-inner{flex-wrap:wrap}.chat-float{right:14px;bottom:14px}.chat-float span{display:none}}
+@media(max-width:850px){.hero-grid,.about-grid,.contact-grid{grid-template-columns:1fr}.hero-grid{padding:65px 0 45px}.hero-visual{min-height:0;margin:8px auto;width:min(100%,390px)}.visual-note{left:-8px}.section{padding-block:58px}.section-heading{display:block}.section-heading>p{margin-top:14px}.skill-grid,.services-grid,.recognition-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.experience-bottom{grid-template-columns:1fr}.experience-secondary{flex-wrap:wrap}.chat-feature{flex-wrap:wrap}.chat-feature .button{width:100%}}
+@media(max-width:520px){.container{width:calc(100% - 32px)}.hero h1{font-size:clamp(3rem,13vw,4.2rem)}.hero-actions{display:grid;grid-template-columns:1fr 1fr}.hero-actions .button:first-child{grid-column:span 2}.hero-visual{margin-top:0}.portrait-frame{width:92%}.visual-note{bottom:0;left:0;padding:10px}.skill-grid,.services-grid,.recognition-grid,.education-grid,.form-pair,.about-facts{grid-template-columns:1fr}.experience-card{padding:23px}.experience-top{display:block}.date-pill{display:inline-block;margin-bottom:18px}.footer-inner{flex-wrap:wrap}.chat-float{right:14px;bottom:14px}.chat-float span{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+

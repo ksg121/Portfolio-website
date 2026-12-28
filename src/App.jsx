@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Download, Menu, X, Code2, Database, Brain, LayoutGrid, Server, Wrench, GraduationCap, Bot, Activity } from 'lucide-react';
-import { profile, skills, projects as allProjects, recognition, education, experience, services, asset } from './data/portfolio.js';
+import { ArrowRight, ArrowUpRight, Download, Menu, X, Code2, Database, Brain, LayoutGrid, Server, Wrench, GraduationCap, Bot } from 'lucide-react';
+import { profile, skills, recognition, education, experience, services, asset } from './data/portfolio.js';
 import Chatbot from './components/Chatbot.jsx';
 import RecruiterTools from './components/RecruiterTools.jsx';
 import InterviewRoom from './components/interview/InterviewRoom.jsx';
+import SelectedProjects from './components/SelectedProjects.jsx';
 
-const projects = allProjects.filter(project => project.verification !== "unverified");
 const nav = [['Home','home'], ['About', 'about'], ['Skills', 'skills'], ['Experience', 'experience'], ['Services', 'services'], ['Projects', 'projects'], ['Education', 'education'], ['Certificates','achievements'], ['AI tools','assistant'], ['Contact', 'contact']];
-const filters = [['All projects', 'all'], ['Full stack', 'fullstack'], ['Frontend', 'frontend'], ['Backend', 'backend'], ['AI / ML', 'ai'], ['Data analytics', 'data']];
 
 function SectionHeading({ label, title, description }) {
   return <div className="section-heading"><div><p className="section-kicker">{label}</p><h2>{title}</h2></div>{description && <p>{description}</p>}</div>;
@@ -50,27 +49,6 @@ function Services() {
   return <section className="section section-services" id="services"><div className="container"><SectionHeading label="WHAT I DO" title="Services" description="Areas I can contribute to, grounded in my internship and portfolio projects."/><div className="services-grid">{items.map(([number,title,description],index) => <article key={number}><span className="skill-icon">{(() => {const Icon=[LayoutGrid,Server,Brain][index];return <Icon size={25}/>;})()}</span><h3>{title}</h3><p>{description}</p></article>)}</div></div></section>;
 }
 
-function ProjectCard({ project, index, onDetails }) {
-  return <article className={`project-card${index === 0 ? ' project-featured' : ''}`}><div className={`project-art ${project.art || 'art-photo'}`}>{project.image ? <img src={asset(project.image)} alt={`${project.title} preview`} loading="lazy" decoding="async"/> : <><span className="art-symbol" aria-hidden="true">{project.id==="nrvsis"||project.id==="vbd"?<Activity size={42}/>:project.category.includes("ai")?<Brain size={42}/>:project.category.includes("data")?<Database size={42}/>:<Code2 size={42}/>}</span><span className="art-label">{project.short}</span></>}</div><div className="project-body"><div className="project-type">{project.type}</div><h3>{project.title}</h3><p>{project.description}</p><Tags items={project.technologyStack}/><div className="project-links">{project.liveUrl && <a className="project-link" href={project.liveUrl} target="_blank" rel="noreferrer">{project.demoLabel} ↗</a>}{project.githubUrl && <a className="project-link" href={project.githubUrl} target="_blank" rel="noreferrer">Source ↗</a>}</div>{project.note && <span className="project-private">{project.note}</span>}<button className="detail-button" type="button" onClick={() => onDetails(project)}>View details ↗</button></div></article>;
-}
-
-function ProjectDialog({ project, onClose }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (project) ref.current?.showModal();
-    return () => { if (ref.current?.open) ref.current.close(); };
-  }, [project]);
-  if (!project) return null;
-  return <dialog ref={ref} className="project-dialog" aria-labelledby="dialog-title" onClose={onClose} onClick={event => { if (event.target === ref.current) ref.current.close(); }}><button className="dialog-close" type="button" onClick={() => ref.current.close()} aria-label="Close project details">×</button><div><p className="section-kicker">{project.type}</p><h2 id="dialog-title">{project.title}</h2><p>{project.description}</p><h3>The challenge</h3><p>{project.problem}</p><h3>The approach</h3><p>{project.solution}</p><Tags items={project.technologyStack}/>{project.note && <p>{project.note}</p>}<div className="project-links">{project.liveUrl && <a className="project-link" href={project.liveUrl} target="_blank" rel="noreferrer">{project.demoLabel} ↗</a>}{project.githubUrl && <a className="project-link" href={project.githubUrl} target="_blank" rel="noreferrer">View source ↗</a>}</div></div></dialog>;
-}
-
-function Projects() {
-  const [filter, setFilter] = useState('all');
-  const [selected, setSelected] = useState(null);
-  const shown = projects.filter(project => filter === 'all' || project.category.includes(filter));
-  return <section className="section section-projects" id="projects"><div className="container"><SectionHeading label="SELECTED WORK" title="Selected projects" description="Professional work, web products and data projects."/><div className="filter-row" role="group" aria-label="Filter projects">{filters.map(([label,value]) => <button key={value} type="button" className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => { setFilter(value); }}>{label}</button>)}</div><div className="project-grid">{shown.map(project => <ProjectCard key={project.id} project={project} index={projects.indexOf(project)} onDetails={setSelected}/>)}</div><p className="filter-status" role="status">Showing {shown.length} project{shown.length === 1 ? '' : 's'}.</p><a className="all-projects" href="https://github.com/ksg121?tab=repositories" target="_blank" rel="noreferrer">See more on GitHub ↗</a></div><ProjectDialog project={selected} onClose={() => setSelected(null)}/></section>;
-}
-
 function Education() {
   return <section className="section section-education" id="education"><div className="container"><SectionHeading label="EDUCATION" title="Academic foundation."/><div className="education-grid">{education.map(item => <article className="education-item" key={item.degree}><span className="skill-icon"><GraduationCap size={24}/></span><span className="education-period">{item.period}</span><h3>{item.degree}</h3><p>{item.institution}</p><strong>CGPA {item.cgpa}</strong></article>)}</div></div></section>;
 }
@@ -96,8 +74,9 @@ function Contact() {
 function Footer() { return <footer className="site-footer"><div className="container footer-inner"><a className="brand" href="#home"><span className="brand-mark">KS</span><span>Kumar Shivam</span></a><p>© 2026 Kumar Shivam. Built with care.</p><a href="#home">Back to top ↑</a></div></footer>; }
 
 export default function App() {
-  return <><a className="skip-link" href="#main">Skip to content</a><Header/><main id="main"><Hero/><About/><Skills/><Experience/><Services/><Projects/><Education/><Recognition/><section className="section section-assistant" id="assistant"><div className="container"><SectionHeading label="AI ASSISTANT" title="AI features for your next conversation." description="Explore the portfolio, compare a role and practise an interview using verified professional information."/><article className="chat-feature recruiter-card"><span className="skill-icon"><Bot size={24}/></span><div><h3>AI Portfolio Chatbot</h3><p>Ask about my internship, projects, skills or education. Includes voice input and spoken replies.</p></div><button type="button" className="button button-primary" onClick={() => document.querySelector('#chat-open')?.click()}>Open AI assistant <ArrowUpRight size={16}/></button></article><RecruiterTools/><InterviewRoom/></div></section><Contact/></main><Footer/><Chatbot/></>;
+  return <><a className="skip-link" href="#main">Skip to content</a><Header/><main id="main"><Hero/><About/><Skills/><Experience/><Services/><SelectedProjects/><Education/><Recognition/><section className="section section-assistant" id="assistant"><div className="container"><SectionHeading label="AI ASSISTANT" title="AI features for your next conversation." description="Explore the portfolio, compare a role and practise an interview using verified professional information."/><article className="chat-feature recruiter-card"><span className="skill-icon"><Bot size={24}/></span><div><h3>AI Portfolio Chatbot</h3><p>Ask about my internship, projects, skills or education. Includes voice input and spoken replies.</p></div><button type="button" className="button button-primary" onClick={() => document.querySelector('#chat-open')?.click()}>Open AI assistant <ArrowUpRight size={16}/></button></article><RecruiterTools/><InterviewRoom/></div></section><Contact/></main><Footer/><Chatbot/></>;
 }
+
 
 
 
