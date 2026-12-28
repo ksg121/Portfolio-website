@@ -163,7 +163,7 @@ export const projects = [
     "challenge": "Applicants need a clear admission portal.",
     "approach": "Built and deployed a web application connecting the application interface, PHP logic and MySQL data.",
     "image": "admission website image.png",
-    "demo": "https://campusscale.com/Home/index.html",
+    "demo": "https://campusscale.com/",
     "demoLabel": "Visit live site",
     "problem": "Applicants need a clear admission portal.",
     "solution": "Built and deployed a web application connecting the application interface, PHP logic and MySQL data.",
@@ -174,7 +174,7 @@ export const projects = [
     ],
     "features": [],
     "githubUrl": null,
-    "liveUrl": "https://campusscale.com/Home/index.html",
+    "liveUrl": "https://campusscale.com/",
     "verification": "verified",
     "todo": []
   },
